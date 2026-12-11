@@ -36,8 +36,19 @@ export function setMeta({ title, description, image }) {
 }
 
 /** Injects schema.org JobPosting JSON-LD so Google can show the job in search. Returns a cleanup. */
+
+/** Injects schema.org JobPosting JSON-LD so Google can show the job in search. Returns a cleanup. */
 export function jobStructuredData(job) {
-  const map = { "Full-time": "FULL_TIME", "Part-time": "PART_TIME", Contract: "CONTRACTOR", Internship: "INTERN", Temporary: "TEMPORARY" };
+  const map = {
+    "Full-time": "FULL_TIME",
+    "Part-time": "PART_TIME",
+    Contract: "CONTRACTOR",
+    Internship: "INTERN",
+    Temporary: "TEMPORARY"
+  };
+
+  const isRemote = job.work_mode === "Remote";
+
   const data = {
     "@context": "https://schema.org/",
     "@type": "JobPosting",
@@ -45,20 +56,52 @@ export function jobStructuredData(job) {
     description: (job.description || job.short_description || job.title).replace(/\n/g, "<br/>"),
     datePosted: (job.published_at || job.created_at || "").slice(0, 10),
     employmentType: map[job.job_type] || "FULL_TIME",
-    hiringOrganization: { "@type": "Organization", name: job.company_name || "TalenTO Resourcing" },
-    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.location || "India", addressCountry: "IN" } }
+    hiringOrganization: {
+      "@type": "Organization",
+      name: job.company_name || "TalenTO Resourcing"
+    }
   };
-  if (job.work_mode === "Remote") data.jobLocationType = "TELECOMMUTE";
-  if (job.expires_at) data.validThrough = job.expires_at;
-  if (!job.salary_hidden && (job.salary_min || job.salary_max)) {
-    data.baseSalary = { "@type": "MonetaryAmount", currency: "INR", value: { "@type": "QuantitativeValue", minValue: job.salary_min || job.salary_max, maxValue: job.salary_max || job.salary_min, unitText: "YEAR" } };
+
+  if (isRemote) {
+    data.jobLocationType = "TELECOMMUTE";
+    data.applicantLocationRequirements = {
+      "@type": "Country",
+      name: "India"
+    };
+  } else {
+    data.jobLocation = {
+      "@type": "Place",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: job.location || "India",
+        addressCountry: "IN"
+      }
+    };
   }
+
+  if (job.expires_at) data.validThrough = job.expires_at;
+
+  if (!job.salary_hidden && (job.salary_min || job.salary_max)) {
+    data.baseSalary = {
+      "@type": "MonetaryAmount",
+      currency: "INR",
+      value: {
+        "@type": "QuantitativeValue",
+        minValue: job.salary_min || job.salary_max,
+        maxValue: job.salary_max || job.salary_min,
+        unitText: "YEAR"
+      }
+    };
+  }
+
   const el = document.createElement("script");
   el.type = "application/ld+json";
   el.text = JSON.stringify(data);
   document.head.appendChild(el);
+
   return () => el.remove();
 }
+
 
 /** Download rows (array of objects) as a CSV file that opens correctly in Excel. */
 export function downloadCsv(filename, rows) {
