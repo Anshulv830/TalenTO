@@ -24,8 +24,7 @@ export default function Jobs() {
   const [loc, setLoc] = useState(p.loc || "");
   const [open, setOpen] = useState(false);
   const saved = useSaved();
-
-  useEffect(() => setMeta({ title: "Find Jobs | TalenTO Resourcing", description: "Browse the latest job openings across India." }), []);
+  useEffect(() => setMeta({ title: "Latest Jobs in India | Search & Apply Online | TalenTO Resourcing", description: "Explore the latest job vacancies across India. Search jobs by location, category, salary and work mode, and apply online with TalenTO Resourcing." }), []);
   useEffect(() => { setKw(p.q || ""); setLoc(p.loc || ""); }, [p.q, p.loc]);
 
   const set = (patch) => {
