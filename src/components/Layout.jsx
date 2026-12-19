@@ -1,9 +1,13 @@
 import { InternNavTag } from "./Internship";
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, X, MessageCircle, Mail, MapPin, Home, Search, Sparkles, UserRound, Sun, Moon } from "lucide-react";
+import {
+  Menu, X, MessageCircle, Mail, MapPin, Home, Search,
+  Sparkles, UserRound, Sun, Moon, Linkedin, Instagram
+} from "lucide-react";
 import { WHATSAPP, CONTACT_EMAIL, isSupabaseConfigured } from "../supabase";
 import { useAuth } from "../context/Auth";
+
 
 export const waLink = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
   "Hello TalenTO Resourcing, I would like to know more about your services."
@@ -91,11 +95,24 @@ export function Footer() {
             </span>
           </div>
           <p>Recruitment and staffing solutions connecting capable people with growing businesses across India.</p>
-          {SOCIALS.length > 0 && (
-            <div className="socials">
-              {SOCIALS.map(([label, url]) => <a key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={label}>{label.slice(0, 2)}</a>)}
-            </div>
-          )}
+         <div className="socials">
+  {SOCIALS.map(([label, url]) => {
+    const Icon = label === "LinkedIn" ? Linkedin : Instagram;
+
+    return (
+      <a
+        key={label}
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={label}
+        className="social-icon"
+      >
+        <Icon size={19} strokeWidth={2} />
+      </a>
+    );
+  })}
+</div>
         </div>
         <div className="footer-col">
           <h4>Explore</h4>
