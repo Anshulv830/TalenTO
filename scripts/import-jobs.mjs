@@ -72,6 +72,37 @@ function normalize(raw, source) {
     raw.experience_required
   );
 
+//
+  const hrName = asText(
+    raw.hr_name || raw.hrName ||
+    raw.recruiter_name || raw.recruiterName ||
+    raw.contact_person || raw.contactPerson
+  );
+
+  const contactText = [
+    asText(raw.contact),
+    asText(raw.contact_details),
+    asText(raw.description),
+    asText(raw.jobDescription),
+    asText(raw.job_description),
+    asText(raw.snippet),
+  ].join(" ");
+
+  const hrEmail = (
+    asText(raw.hr_email || raw.hrEmail || raw.contact_email || raw.contactEmail) ||
+    (contactText.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [])[0] ||
+    ""
+  ).toLowerCase();
+
+  const rawPhone =
+    asText(raw.hr_phone || raw.hrPhone || raw.contact_number ||
+      raw.contactNumber || raw.mobile || raw.phone) ||
+    (contactText.match(/(?:\+91[\s-]?)?[6-9]\d{9}\b/) || [])[0] ||
+    "";
+
+  const hrPhone = rawPhone.replace(/[^\d+]/g, "");
+//
+
   const typeRaw = asText(
     raw.type || raw.job_type || raw.employmentType || raw.employment_type
   );
@@ -131,6 +162,9 @@ function normalize(raw, source) {
     is_featured: false,
     apply_url: applyUrl,
     source_name: source,
+    hr_name: hrName.slice(0, 150) || null,
+    hr_phone: hrPhone.slice(0, 20) || null,
+    hr_email: hrEmail.slice(0, 180) || null,
     expires_at: new Date(Date.now() + 30 * 86400000).toISOString(),
   };
 }

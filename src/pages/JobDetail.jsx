@@ -151,6 +151,30 @@ export default function JobDetail() {
               </ul>
             </div>
 
+            {(job.hr_name || job.hr_phone || job.hr_email) && (
+              <div className="panel">
+                <h3>HR Contact Details</h3>
+
+                {job.hr_name && (
+                  <p><b>HR Name:</b> {job.hr_name}</p>
+                )}
+
+                {job.hr_phone && (
+                  <p>
+                    <b>Mobile:</b>{" "}
+                    <a href={`tel:${job.hr_phone}`}>{job.hr_phone}</a>
+                  </p>
+                )}
+
+                {job.hr_email && (
+                  <p>
+                    <b>Email:</b>{" "}
+                    <a href={`mailto:${job.hr_email}`}>{job.hr_email}</a>
+                  </p>
+                )}
+              </div>
+            )}
+
             <div className="panel" id="apply">
               <h3>Apply for this job</h3>
               {closed ? (

@@ -15,6 +15,9 @@ export default function JobForm({ job, user, profile, isAdmin, onClose, onSaved 
     job_type: job?.job_type || "Full-time",
     work_mode: job?.work_mode || "On-site",
     experience: job?.experience || "",
+    hr_name: job?.hr_name || "",
+    hr_phone: job?.hr_phone || "",
+    hr_email: job?.hr_email || "",
     salary_min: job?.salary_min ?? "",
     salary_max: job?.salary_max ?? "",
     salary_hidden: !!job?.salary_hidden,
@@ -42,6 +45,9 @@ export default function JobForm({ job, user, profile, isAdmin, onClose, onSaved 
       job_type: f.job_type,
       work_mode: f.work_mode,
       experience: f.experience.trim() || null,
+      hr_name: f.hr_name.trim() || null,
+      hr_phone: f.hr_phone.trim() || null,
+      hr_email: f.hr_email.trim() || null,
       salary_min: min,
       salary_max: max,
       salary_hidden: f.salary_hidden,
@@ -70,6 +76,19 @@ export default function JobForm({ job, user, profile, isAdmin, onClose, onSaved 
           <label className="field">Category<input name="category" maxLength={80} value={f.category} onChange={upd} placeholder="e.g. IT, BPO, Finance" /></label>
           <label className="field">Experience<input name="experience" maxLength={60} value={f.experience} onChange={upd} placeholder="e.g. 2-5 years" /></label>
         </div>
+
+        <div className="form-row">
+          <label className="field">HR Name
+            <input name="hr_name" maxLength={150} value={f.hr_name} onChange={upd} placeholder="e.g. Rahul Sharma" />
+          </label>
+          <label className="field">HR Mobile Number
+            <input type="tel" name="hr_phone" maxLength={20} value={f.hr_phone} onChange={upd} placeholder="e.g. 9876543210" />
+          </label>
+        </div>
+        <label className="field">HR Email
+          <input type="email" name="hr_email" maxLength={180} value={f.hr_email} onChange={upd} placeholder="e.g. hr@company.com" />
+        </label>
+
         <div className="form-row">
           <label className="field">Job type<select name="job_type" value={f.job_type} onChange={upd}>{JOB_TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
           <label className="field">Work mode<select name="work_mode" value={f.work_mode} onChange={upd}>{WORK_MODES.map((t) => <option key={t}>{t}</option>)}</select></label>
