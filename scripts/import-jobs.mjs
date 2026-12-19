@@ -31,32 +31,110 @@ function safeUrl(v) {
   try { const u = new URL(v); return ["http:", "https:"].includes(u.protocol) ? u.toString() : ""; }
   catch { return ""; }
 }
+
 function normalize(raw, source) {
   const title = asText(raw.title || raw.jobTitle || raw.name);
-  const company = asText(raw.company || raw.company_name || raw.companyName || raw.employer);
-  const location = asText(raw.location || raw.city || raw.jobLocation || raw.region) || "India";
-  const applyUrl = safeUrl(raw.link || raw.url || raw.applicationLink || raw.apply_url || raw.applyUrl);
-  const description = asText(raw.snippet || raw.description || raw.summary || raw.short_description);
-  const experienceRaw = asText(raw.experience || raw.experienceYears || raw.seniority || raw.experience_required);
-  const typeRaw = asText(raw.type || raw.job_type || raw.employmentType || raw.employment_type);
-  const evidence = `${title} ${description} ${experienceRaw} ${typeRaw}`.toLowerCase();
-  const eligible = /\bfresher\b|\bentry[ -]?level\b|\b0\s*(?:-|–|to)\s*1\s*(?:year|yr)s?\b|\bno experience\b|\bintern(ship)?\b/.test(evidence);
+  const company = asText(
+    raw.company || raw.company_name || raw.companyName || raw.employer
+  );
+
+  const location =
+    asText(raw.location || raw.city || raw.jobLocation || raw.region) || "India";
+
+  const applyUrl = safeUrl(
+    raw.link || raw.url || raw.applicationLink || raw.apply_url || raw.applyUrl
+  );
+
+  // Prefer complete description over short API snippets.
+  const rawDescription =
+    raw.description ||
+    raw.jobDescription ||
+    raw.job_description ||
+    raw.snippet ||
+    raw.summary ||
+    raw.short_description;
+
+  const description = asText(rawDescription)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const experienceRaw = asText(
+    raw.experience ||
+    raw.experienceYears ||
+    raw.seniority ||
+    raw.experience_required
+  );
+
+  const typeRaw = asText(
+    raw.type || raw.job_type || raw.employmentType || raw.employment_type
+  );
+
+  const evidence =
+    `${title} ${description} ${experienceRaw} ${typeRaw}`.toLowerCase();
+
+  const eligible =
+    /\bfresher\b|\bentry[ -]?level\b|\b0\s*(?:-|–|to)\s*1\s*(?:year|yr)s?\b|\bno experience\b|\bintern(ship)?\b/.test(evidence);
+
+  // Reject incomplete or unreliable listings.
   if (!title || !company || !applyUrl || !eligible) return null;
-  const jobType = /intern/.test(`${title} ${typeRaw}`.toLowerCase()) ? "Internship" : /part.?time/.test(typeRaw.toLowerCase()) ? "Part-time" : "Full-time";
-  const remote = /remote|work from home|wfh/.test(`${location} ${description}`.toLowerCase());
+  if (description.length < 180) return null;
+  if (/\.\.\.$|…$/.test(description)) return null;
+
+  const jobType =
+    /intern/.test(`${title} ${typeRaw}`.toLowerCase())
+      ? "Internship"
+      : /part.?time/.test(typeRaw.toLowerCase())
+        ? "Part-time"
+        : "Full-time";
+
+  const remote = /remote|work from home|wfh/i.test(
+    `${location} ${description}`
+  );
+
   const salary = asText(raw.salary || raw.salaryRange || raw.salary_range);
-  const salaryNums = (salary.match(/[\d,]+/g) || []).map(x => Number(x.replace(/,/g, ""))).filter(Number.isFinite);
+
+  const salaryNums = (salary.match(/[\d,]+/g) || [])
+    .map(x => Number(x.replace(/,/g, "")))
+    .filter(Number.isFinite);
+
+  const shortDescription =
+    description.length > 200
+      ? `${description.slice(0, 197).trim()}...`
+      : description;
+
   return {
-    title: title.slice(0, 160), company_name: company.slice(0, 180), location: location.slice(0, 180),
-    category: "General", job_type: jobType, work_mode: remote ? "Remote" : "On-site",
-    experience: experienceRaw.slice(0, 100) || (jobType === "Internship" ? "Internship" : "Entry level (source listing)"),
-    salary_min: salaryNums[0] || null, salary_max: salaryNums.length > 1 ? salaryNums[1] : null,
-    salary_hidden: salaryNums.length === 0, short_description: description.slice(0, 500) || `${title} at ${company}`,
-    description: description.slice(0, 12000) || `${title} at ${company}. Please review the original listing for complete details.`,
-    status: "pending", is_featured: false, apply_url: applyUrl, source_name: source,
+    title: title.slice(0, 160),
+    company_name: company.slice(0, 180),
+    location: location.slice(0, 180),
+    category: "General",
+    job_type: jobType,
+    work_mode: remote ? "Remote" : "On-site",
+
+    // Never invent experience requirements.
+    experience: experienceRaw.slice(0, 100) || "Not specified",
+
+    salary_min: salaryNums[0] || null,
+    salary_max: salaryNums.length > 1 ? salaryNums[1] : null,
+    salary_hidden: salaryNums.length === 0,
+
+    short_description: shortDescription,
+    description: description.slice(0, 12000),
+
+    status: "pending",
+    is_featured: false,
+    apply_url: applyUrl,
+    source_name: source,
     expires_at: new Date(Date.now() + 30 * 86400000).toISOString(),
   };
 }
+
 
 async function fetchJooble(city, keyword) {
   if (!JOOBLE_KEY) return [];
