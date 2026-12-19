@@ -60,8 +60,7 @@ function normalize(raw, source) {
 
 async function fetchJooble(city, keyword) {
   if (!JOOBLE_KEY) return [];
-  const res = await fetch(`https://jooble.org/api/${encodeURIComponent(JOOBLE_KEY)}`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
+const res = await fetch(`https://in.jooble.org/api/${encodeURIComponent(JOOBLE_KEY)}`, {    method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ keywords: keyword, location: city, page: "1" }),
   });
   if (!res.ok) { console.warn(`Jooble ${city}/${keyword}: HTTP ${res.status}`); return []; }
