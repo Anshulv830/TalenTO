@@ -189,7 +189,7 @@ export async function openResume(path) {
 }
 
 export const JOB_COLUMNS =
-  "id,title,company_name,location,category,job_type,work_mode,experience,short_description,description,salary_min,salary_max,salary_hidden,is_featured,created_at,published_at";
+  "id,title,company_name,location,category,job_type,work_mode,experience,short_description,description,salary_min,salary_max,salary_hidden,is_featured,created_at,published_at,apply_url,source_name";
 
 export const friendlyError = (e) => {
   const m = e?.message || String(e || "");

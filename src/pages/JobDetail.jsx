@@ -155,6 +155,12 @@ export default function JobDetail() {
               <h3>Apply for this job</h3>
               {closed ? (
                 <Alert type="info">This job is no longer accepting applications.</Alert>
+              ) : job.apply_url ? (
+                <>
+                  <p>This job is listed by {job.source_name || company}. Continue to the original job website to apply.</p>
+                  <a className="btn gold full" href={job.apply_url} target="_blank" rel="noopener noreferrer">Apply on original website <ArrowRight size={16} /></a>
+                  {job.source_name && <p className="muted" style={{ fontSize: 12, marginTop: 10 }}>Job source: {job.source_name}</p>}
+                </>
               ) : !user ? (
                 <>
                   <p>Create a free candidate account or sign in to apply.</p>
@@ -191,10 +197,10 @@ export default function JobDetail() {
           </aside>
         </div>
 
-        {!closed && !applied && role !== "employer" && role !== "admin" && (
+       {!closed && role !== "employer" && role !== "admin" && (job.apply_url || !applied) && (
           <div className="apply-bar">
             <div><b>{job.title}</b><small>{salaryLabel(job)}</small></div>
-            <button className="btn gold" onClick={() => document.getElementById("apply")?.scrollIntoView({ behavior: "smooth", block: "start" })}>{user ? "Apply now" : "Sign in to apply"}</button>
+            {job.apply_url ? <a className="btn gold" href={job.apply_url} target="_blank" rel="noopener noreferrer">Apply on original website</a> : <button className="btn gold" onClick={() => document.getElementById("apply")?.scrollIntoView({ behavior: "smooth", block: "start" })}>{user ? "Apply now" : "Sign in to apply"}</button>}
           </div>
         )}
 
