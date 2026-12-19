@@ -74,11 +74,9 @@ export function Header() {
 }
 
 const SOCIALS = [
-  ["LinkedIn", import.meta.env.VITE_LINKEDIN_URL],
-  ["Instagram", import.meta.env.VITE_INSTAGRAM_URL],
-  ["Facebook", import.meta.env.VITE_FACEBOOK_URL],
-  ["YouTube", import.meta.env.VITE_YOUTUBE_URL]
-].filter(([, u]) => u);
+  ["LinkedIn", import.meta.env.VITE_LINKEDIN_URL || "https://www.linkedin.com/company/talento-resourcing/"],
+  ["Instagram", import.meta.env.VITE_INSTAGRAM_URL || "https://www.instagram.com/"]
+];
 
 export function Footer() {
   return (
