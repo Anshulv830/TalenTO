@@ -80,8 +80,9 @@ async function fetchYouth4work(city, keyword) {
   return rows.map(x => normalize(x, "Youth4work")).filter(Boolean);
 }
 
-function fingerprint(j) { return `${j.title.toLowerCase()}|${j.company_name.toLowerCase()}|${j.location.toLowerCase()}`; }
-
+function fingerprint(j) {
+  return `${String(j.title || "").toLowerCase()}|${String(j.company_name || "").toLowerCase()}|${String(j.location || "").toLowerCase()}`;
+}
 // Close expired external listings before importing today's new results.
 const today = new Date().toISOString();
 const expired = await fetch(`${SUPABASE_URL}/rest/v1/jobs?source_name=not.is.null&expires_at=lt.${encodeURIComponent(today)}&status=in.(pending,published)&select=id`, {
