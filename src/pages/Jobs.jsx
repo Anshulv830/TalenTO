@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, X, BriefcaseBusiness, MapPin } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "../supabase";
-import { JOB_COLUMNS, JOB_TYPES, WORK_MODES, safeTerm, setMeta } from "../lib/util";
+import { JOB_COLUMNS, JOB_TYPES, WORK_MODES, categoryVariants, cleanCategory, safeTerm, setMeta } from "../lib/util";
 import { useSaved } from "../lib/useSaved";
 import { SuggestInput } from "../components/Extras";
 import JobCard from "../components/JobCard";
@@ -38,7 +38,7 @@ export default function Jobs() {
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     supabase.from("jobs").select("category").eq("status", "published").limit(1000)
-      .then(({ data }) => setCats([...new Set((data || []).map((r) => r.category).filter(Boolean))].sort()));
+      .then(({ data }) => setCats([...new Set((data || []).map((r) => cleanCategory(r.category)).filter(Boolean))].sort()));
   }, []);
 
   // results
@@ -53,7 +53,7 @@ export default function Jobs() {
     if (k) q = q.or(["title", "company_name", "location", "category", "short_description"].map((c) => `${c}.ilike.%${k}%`).join(","));
     const l = safeTerm(p.loc);
     if (l) q = q.ilike("location", `%${l}%`);
-    if (p.category) q = q.eq("category", p.category);
+    if (p.category) q = q.in("category", categoryVariants(p.category));
     if (p.type) q = q.eq("job_type", p.type);
     if (p.mode) q = q.eq("work_mode", p.mode);
     if (p.posted) q = q.gte("published_at", new Date(Date.now() - Number(p.posted) * 864e5).toISOString());

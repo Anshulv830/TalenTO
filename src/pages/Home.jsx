@@ -36,7 +36,7 @@ import {
 
 import { supabase, isSupabaseConfigured, CONTACT_EMAIL } from "../supabase";
 
-import { setMeta, JOB_COLUMNS } from "../lib/util";
+import { cleanCategory, setMeta, JOB_COLUMNS } from "../lib/util";
 import { useSaved } from "../lib/useSaved";
 import JobCard from "../components/JobCard";
 import { ContactForm } from "../components/Forms";
@@ -94,9 +94,9 @@ const SERVICES = [
 ];
 
 const CAREER = [
-  ["Resume Building", "Professional resume structure and presentation"],
-  ["ATS Resume Optimization", "Improve clarity, relevance and ATS readability"],
-  ["Career & Interview Guidance", "Practical preparation for your next career step"]
+  ["ATS Resume Writing", "Professional resume structure and presentation", "₹499"],
+  ["Resume Review & Feedback", "Improve clarity, relevance and ATS readability", "₹199"],
+  ["Interview Preparation", "Practical preparation for your next career step", "₹699"]
 ];
 
 const STEPS = [
@@ -170,7 +170,7 @@ export default function Home() {
       .limit(1000)
       .then(({ data }) =>
         setCats(
-          [...new Set((data || []).map((r) => r.category).filter(Boolean))]
+          [...new Set((data || []).map((r) => cleanCategory(r.category)).filter(Boolean))]
             .sort()
         )
       );
@@ -185,6 +185,7 @@ export default function Home() {
       .from("services")
       .select("*")
       .eq("is_active", true)
+      .eq("audience", "candidate")
       .order("sort_order")
       .limit(6)
       .then(({ data }) => setPlans(data || []));
@@ -724,16 +725,14 @@ export default function Home() {
                     </Link>
                   </article>
                 ))
-              : CAREER.map(([a, b]) => (
+              : CAREER.map(([a, b, price]) => (
                   <article className="hm-card hm-price" key={a}>
                     <span className="hm-price-label">CAREER SERVICES</span>
 
                     <h3>{a}</h3>
                     <p>{b}</p>
 
-                    <strong className="hm-amount hm-amount-text">
-                      Contact for pricing
-                    </strong>
+                    <strong className="hm-amount">{price}</strong>
 
                     <Link className="btn navy hm-full-btn" to="/services">
                       Learn More

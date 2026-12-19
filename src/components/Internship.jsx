@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, GraduationCap, X } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "../supabase";
-import { daysLeft } from "../lib/util";
+import { cleanStipend, daysLeft } from "../lib/util";
 
 let cache = null; // one shared request for popup, nav badge and home band
 export const loadPrograms = () => {
@@ -73,7 +73,7 @@ export function InternshipPopup() {
           </div>
           <ul className="promo-facts">
             {p.duration && <li>Duration: <b>{p.duration}</b></li>}
-            {p.stipend && <li>Stipend: <b>{p.stipend}</b></li>}
+            {cleanStipend(p.stipend) && <li>Stipend: <b>{cleanStipend(p.stipend)}</b></li>}
             {left !== null && left <= 14 && <li className="hot">{left <= 1 ? "Last day to apply" : `Closes in ${left} days`}</li>}
           </ul>
           <div className="promo-actions">

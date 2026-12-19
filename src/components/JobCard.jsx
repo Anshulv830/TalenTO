@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BriefcaseBusiness, Eye, GraduationCap, Globe2, Heart, MapPin } from "lucide-react";
-import { dateLabel, salaryLabel } from "../lib/util";
+import { cleanCompany, dateLabel, salaryLabel } from "../lib/util";
 import { JobDrawer } from "./Extras";
 
 export default function JobCard({ job: j, saved, onToggleSave }) {
-  const company = j.company_name || "Confidential Employer";
+  const company = cleanCompany(j.company_name) || "Confidential Employer";
   const [peek, setPeek] = useState(false);
   return (
     <article className="job-card">

@@ -3,7 +3,7 @@ import { BadgeCheck, CalendarClock, CheckCircle2, GraduationCap, IndianRupee, Ma
 import { supabase, isSupabaseConfigured } from "../supabase";
 import { useAuth } from "../context/Auth";
 import { PageHero, Loading, Empty, Modal, Alert, Spinner } from "../components/ui";
-import { daysLeft, dateLabel, friendlyError, setMeta } from "../lib/util";
+import { cleanStipend, daysLeft, dateLabel, friendlyError, setMeta } from "../lib/util";
 import { toast } from "../components/Toast";
 
 const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "Final year / graduated", "Postgraduate"];
@@ -60,7 +60,7 @@ function ProgramCard({ p, onApply }) {
       <ul className="intern-meta">
         {p.duration && <li><CalendarClock size={15} />{p.duration}</li>}
         <li><MapPin size={15} />{p.mode || "Remote"}</li>
-        <li><IndianRupee size={15} />{p.stipend || "Unpaid / certificate based"}</li>
+        <li><IndianRupee size={15} />{cleanStipend(p.stipend) || "Unpaid / certificate based"}</li>
         {p.seats ? <li><Users size={15} />{p.seats} seats</li> : null}
       </ul>
       {p.perks?.length > 0 && <ul className="intern-perks">{p.perks.map((x) => <li key={x}><BadgeCheck size={15} />{x}</li>)}</ul>}

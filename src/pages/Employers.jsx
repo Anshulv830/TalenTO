@@ -5,6 +5,7 @@ import { useAuth } from "../context/Auth";
 import { setMeta } from "../lib/util";
 import { EnquiryForm } from "../components/Forms";
 import { PageHero } from "../components/ui";
+import EmployerPlans from "../components/EmployerPlans";
 
 const BENEFITS = [
   [Users, "Qualified candidates", "Reach active job seekers across India and industries."],
@@ -35,6 +36,12 @@ export default function Employers() {
               </article>
             ))}
           </div>
+
+          <h2 style={{ fontSize: 30, letterSpacing: "-.03em", margin: "56px 0 8px", textAlign: "center" }}>Hiring plans &amp; pricing</h2>
+          <p className="muted" style={{ textAlign: "center", margin: "0 auto 30px", maxWidth: 620, lineHeight: 1.8 }}>
+            Hire faster, pay only on joining. Start with a single job post, or let our team screen and shortlist for you.
+          </p>
+          <EmployerPlans />
 
           <div className="cards-2" style={{ marginTop: 48, alignItems: "start" }}>
             <div>

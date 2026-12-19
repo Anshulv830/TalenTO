@@ -16,6 +16,30 @@ export const dateLabel = (v) =>
 
 export const clean = (v) => String(v ?? "").trim();
 
+/** Fix known data-entry typos in category names coming from the database. */
+export const cleanCategory = (v) =>
+  clean(v).replace(/\bfainance\b/gi, "Finance").replace(/\s+/g, " ");
+
+/** Raw database spellings that should match a cleaned category when filtering. */
+export const categoryVariants = (v) => {
+  const c = cleanCategory(v);
+  const alt = c.replace(/\bfinance\b/gi, "Fainance");
+  return alt === c ? [c] : [c, alt];
+};
+
+/** Tidy employer names entered inconsistently (e.g. "DMART!", "lancesoft"). */
+export const cleanCompany = (v) => {
+  const known = { dmart: "DMart", lancesoft: "LanceSoft", hdfc: "HDFC Bank" };
+  const c = clean(v).replace(/[!]+$/g, "").trim();
+  return known[c.toLowerCase()] || c;
+};
+
+/** Hide internal placeholder text in stipend fields. */
+export const cleanStipend = (v) => {
+  const c = clean(v);
+  return /leave empty|placeholder|tbd|n\/?a/i.test(c) ? "" : c;
+};
+
 /** Strip characters that would break a PostgREST .or() filter. */
 export const safeTerm = (v) =>
   clean(v).replace(/[,()%*\\:"']/g, " ").replace(/\s+/g, " ").trim();

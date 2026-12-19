@@ -38,7 +38,7 @@ export function initMotion() {
   const mo = new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach(scan)));
   mo.observe(document.body, { childList: true, subtree: true });
   // safety net: never leave content hidden
-  const safety = setTimeout(() => document.querySelectorAll(".reveal,.stagger").forEach((el) => el.classList.add("is-in")), 5000);
+  const safety = setTimeout(() => document.querySelectorAll(".reveal,.stagger").forEach((el) => el.classList.add("is-in")), 2500);
 
   // spotlight that follows the cursor on cards
   const onMove = (e) => {
@@ -87,7 +87,9 @@ export function CountUp({ to, prefix = "", suffix = "", duration = 1400 }) {
       raf = requestAnimationFrame(tick);
     }, { threshold: 0.4 });
     io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+    // Safety net: never leave a stat stuck at 0 if the observer misses it.
+    const fallback = setTimeout(() => setVal(to), 2600);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); clearTimeout(fallback); };
   }, [to, duration]);
   return <span ref={ref}>{prefix}{typeof val === "number" ? val.toLocaleString("en-IN") : val}{suffix}</span>;
 }

@@ -6,6 +6,7 @@ import { useAuth } from "../context/Auth";
 import { friendlyError, money, setMeta } from "../lib/util";
 import { waLink } from "../components/Layout";
 import { Alert, Empty, Loading, Modal, PageHero, Spinner } from "../components/ui";
+import EmployerPlans from "../components/EmployerPlans";
 
 export default function Services() {
   const nav = useNavigate();
@@ -52,7 +53,9 @@ export default function Services() {
             <button className={aud === "employer" ? "active" : ""} onClick={() => setAud("employer")}>For employers</button>
           </div>
 
-          {services === null ? <Loading /> : list.length === 0 ? (
+          {aud === "employer" && list.length === 0 ? (
+            <EmployerPlans />
+          ) : services === null ? <Loading /> : list.length === 0 ? (
             <Empty icon={IndianRupee} title="No services listed yet">
               Contact us on WhatsApp and we will help you right away.
             </Empty>

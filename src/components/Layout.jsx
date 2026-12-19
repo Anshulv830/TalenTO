@@ -112,7 +112,7 @@ export function Footer() {
           <h4>Get in touch</h4>
           <a href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={15} /> +91 8827963874</a>
           {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}><Mail size={15} /> {CONTACT_EMAIL}</a>}
-          <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}><MapPin size={15} /> Pan India</span>
+          <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}><MapPin size={15} /> Bhopal, Madhya Pradesh · Pan India</span>
         </div>
         <div className="footer-col">
           <h4>Legal</h4>

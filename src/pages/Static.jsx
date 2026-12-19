@@ -30,6 +30,8 @@ export function About() {
             <li>Career support: resume building, ATS optimisation and interview guidance</li>
           </ul>
           <p><Link className="link-btn" to="/jobs">Browse jobs</Link> or <Link className="link-btn" to="/employers">hire talent</Link>.</p>
+          <h2>Meet the founder</h2>
+          <p><b>Anshul Vishwakarma</b> founded TalenTO Resourcing in Bhopal, Madhya Pradesh. With an MCA and a background in web development and data tools, he built this platform to make hiring simpler and more transparent for freshers, job seekers and growing businesses across India.</p>
         </div>
       </div></div>
     </>
@@ -48,7 +50,7 @@ export function Contact() {
           <h3>Reach us directly</h3>
           <div className="hm-contact-details" style={{ marginTop: 18 }}>
             <div className="hm-contact-line"><span className="hm-contact-icon"><MessageCircle size={20} /></span><div><small>WHATSAPP</small><a href={waLink} target="_blank" rel="noreferrer">+91 8827963874</a></div></div>
-            <div className="hm-contact-line"><span className="hm-contact-icon"><MapPin size={20} /></span><div><small>COVERAGE</small><b>Pan India</b></div></div>
+            <div className="hm-contact-line"><span className="hm-contact-icon"><MapPin size={20} /></span><div><small>BASED IN</small><b>Bhopal, Madhya Pradesh · Pan India</b></div></div>
             {CONTACT_EMAIL && <div className="hm-contact-line"><span className="hm-contact-icon"><Mail size={20} /></span><div><small>EMAIL</small><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></div></div>}
           </div>
         </div>
